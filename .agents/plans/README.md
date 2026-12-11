@@ -1,59 +1,58 @@
 # Plans
 
-This folder is the agent planning entry point. Start here, then work from
-`TODO.md`. Git is the authoritative history (author, time, diff, provenance sha);
-this folder keeps the live queue and per-plan checklists.
+<!-- BEGIN shared TODO spec -->
 
-## Layout
+## TODO spec
+
+Start at `.agents/plans/TODO.md`, the repository-wide index. Each plan has its
+own `TODO.md` for live work and verification. Git is the source of commit and
+change history.
+
+### Layout
 
 ```text
 .agents/plans/
-  README.md                 overview + spec
-  TODO.md                   queue: Active / Icebox / Closed
-  <plan>/README.md          plan details + author/co-authors
-  <plan>/TODO.md            Base + Committed + Uncommitted + Tests
-  <plan>/HISTORY.md         optional chronology (heavy plans)
-  archive/<year>-Q<n>.md    quarterly rollup of closed plans
+  README.md               spec and local planning guidance
+  TODO.md                 index: Active / Icebox / Closed
+  <plan>/README.md        scope, owners, design and references
+  <plan>/TODO.md          base, committed work, open work and checks
+  <plan>/HISTORY.md       optional append-only chronology
 ```
 
-Plans are directories, flat under this folder; do not nest plans. One plan per
-effort; split into sibling plans only when a design is too large for one TODO.
+Use one directory per plan. Keep its ID stable across priority changes, closeout
+and reopening. Existing records may be kept as references. Migrate an older plan
+before resuming it unless the repository explicitly grandfathers in-progress
+legacy work.
 
-## Queue — `TODO.md`
+### Index — `TODO.md`
 
-One line per plan:
+One line per plan. Keep priority in the index, not in a second queue or a
+symlink. Sort Active from P0 to P2; P0 requires human promotion and a named
+incident coordinator.
 
 ```markdown
 ## Active
-- [~] P0 <plan> — @owner — <one-line> — [details](<plan>/README.md)
+
+- [~] P2 <plan> — @owner — <summary> — [TODO](<plan>/TODO.md)
 
 ## Icebox
-- [ ] <plan> — [details](<plan>/README.md)
+
+- [ ] <plan> — [TODO](<plan>/TODO.md)
 
 ## Closed
+
 - [x] <plan> — <closing-sha> — <date>
 ```
 
-- Active is sorted P0 → P2; moving a plan from Icebox to Active is the act of
-  prioritising it.
-- `[ ]` open · `[~]` active · `[x]` done · `[!]` blocked.
-- P0 requires human promotion and a named incident coordinator.
+`[ ]` open · `[~]` active · `[!]` blocked · `[x]` done.
 
-## Plan — `README.md`
+### Plan — `README.md`
 
-Open with the plan's authorship and ownership:
+Start with `Author:`, `Co-authors:` and `Owner:` as applicable. State the scope
+and why it matters. Add design, decisions and references as needed; split out
+large sections and link them. Keep live status in the TODO.
 
-```markdown
-Author: <user>
-Co-authors: <comma-separated AI models used>
-Owner: @<user|agent>
-```
-
-Then what the plan is and why it exists, plus **Design**, **Decisions** and
-**References** sections as needed. Split a section into `DESIGN.md`,
-`DECISIONS.md` or `REFERENCES.md` only when it grows large, and link back.
-
-## Plan — `TODO.md`
+### Plan — `TODO.md`
 
 ```markdown
 # <plan>
@@ -61,45 +60,42 @@ Then what the plan is and why it exists, plus **Design**, **Decisions** and
 Base: `<sha>`
 
 ## Committed
-### `<sha>` — <what this set landed>
-- [x] <item>
+
+### `<sha>` — <what landed>
+
+- <completed item>
 
 ## Uncommitted
-- [ ] <item>
-- [ ] <item> — <blocker/reason>
+
+- <remaining item or blocker>
 
 ## Tests and verification
-- [x] <test or gate> — `<sha>`
-- [ ] <test or gate>
+
+- [x] <command or gate> — <result> — `<sha>`
+- <remaining check>
 ```
 
-- `Base:` is the commit the plan started from.
-- Completed work is grouped under the commit that landed it; append new groups.
-- Tests are a flat list; tick each with the sha when the commit's provenance
-  group is added.
-- A plan is done when `## Uncommitted` is empty and every test is `[x]`.
+- `Base:` is the commit the plan started from. Group completed work under the
+  commits that landed it. Never commit solely to record that commit's hash.
+- Record actual commands and results. Do not count static checks as runtime
+  evidence, or partial runs as full passes. Failed, blocked, and unrun checks
+  stay open.
+- Close only when no work remains and required gates passed. Record the closing
+  commit and date in the index. For long plans, link any archived completed
+  sections from the live TODO.
 
-## History — optional `HISTORY.md`
+### History — optional `HISTORY.md`
 
-For heavy or multi-agent plans, keep an append-only chronology:
+For large or multi-agent plans, use `HISTORY.md` for noteworthy chronological
+entries. Small plans can rely on Git. Existing raw event files may be retained
+as linked historical records; do not create a new `events/` log or maintain a
+second live checklist.
 
-```markdown
-- 2026-10-18 09:14 — @owner — opened; claimed P2
-- 2026-10-18 09:40 — abc1234 — implemented parser; tests pass
-- 2026-10-18 10:02 — @reviewer — reviewed; requested X
-```
+### Parallel work
 
-Light plans can skip it; the commits are the history.
+The index owner owns the plan. One coordinator reconciles shared plan state with
+a serialized, atomic update; agents do not append concurrently. Hand back exact
+paths, results, and implementation commits when applicable. Per-run TODOs and
+transient logs are scratch, not authoritative records.
 
-## Parallel work
-
-The owner on the queue line owns the plan directory; no one else edits it.
-Parallel agents keep scratch under `.agents/runs/<plan>-<agent>/TODO.md` and
-append back only when finished. The coordinator reconciles the queue line and
-the plan's committed groups.
-
-## Closeout
-
-All tests `[x]` and `## Uncommitted` empty → move the queue line to `## Closed`
-with the closing sha and date. Quarterly, roll older `## Closed` entries into
-`archive/<year>-Q<n>.md` and prune their plan directories; git retains them.
+<!-- END shared TODO spec -->

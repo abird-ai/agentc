@@ -89,6 +89,12 @@ When working on a repo-owned Cargo project:
   assume it is active in every shell or that a reflink hits.
 - Never prune the primary `target/` to retire a worktree.
 
+### Plans and parallel work
+
+- Follow the [TODO spec](.agents/plans/README.md#todo-spec). Use
+  `.agents/plans/TODO.md` for the index and `<plan>/TODO.md` for live work and
+  verification. Only the coordinator reconciles shared plan state.
+
 <!-- END common -->
 
 <!-- BEGIN repo-specific -->
@@ -225,12 +231,11 @@ One line each; details live in the headers and `.agents/design/`.
   `src/base/glob.c` is the bounded iterative matcher.
 - `src/app/mode.{h,c}` is the shared setup for print/TUI/JSON/RPC front ends.
 
-### Plans and parallel work
+### Worktree coordination
 
 Agents may work in git worktrees (`../agentc-<topic>` branches) with disjoint
 file ownership and merge at agreed gates. Never edit files another stream owns;
 if you need a contract change, append to the header in your branch and note it
-in your report. Start at `.agents/plans/README.md`, then `.agents/plans/TODO.md`; do not
-create `evidence/`, `contracts/` or extra status logs.
+in your report. Do not create `evidence/` or `contracts/` for plans.
 
 <!-- END repo-specific -->
