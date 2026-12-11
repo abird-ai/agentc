@@ -10,6 +10,7 @@ result-*
 
 # Common build and dep dirs
 /tmp/
+/.cache/
 **/target/
 **/node_modules/
 **/dist/

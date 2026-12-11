@@ -2,27 +2,24 @@
 
 <!-- BEGIN common -->
 
-## Shared conventions
+## Common
 
-These are byte-identical across all abird repositories. Repo-specific rules
-follow the markers below.
+### Shared conventions
 
 - **Source of truth.** Live source, tests and executed results outrank dated
-  prose. Start at `.agents/plans/README.md` (overview + spec), then work from
-  `.agents/plans/TODO.md` (the queue).
+  prose. Follow the repository's planning entry point where it has one.
 - **XDG paths.** Where the project owns user config, data, cache or state,
   resolve it under `$XDG_*_HOME/abird/<project>` — an absolute XDG base, falling
   back to `HOME` when unset. No legacy or alternate root.
-- **Shared `.gitignore`.** The block at the top of `.gitignore` is identical
-  across repos; repo-specific entries follow it. Keep it mechanical.
+- **Shared `.gitignore`.** Keep shared blocks mechanical; place repo-specific
+  entries after them.
 - **Preserve other work.** Never revert or overwrite changes you did not make.
 - **Owned changes only.** Commit only the paths you changed for the request.
   Before committing, inspect `git diff --cached --stat`; if it lists files you
   did not touch, stop and ask — unless the user explicitly asked you to include
   them.
-- **Ownership.** A plan directory belongs to the `@owner` on the queue line, and
-  the coordinator alone reconciles `.agents/plans/TODO.md`; do not edit another
-  owner's plan or worktree unless the user explicitly asks.
+- **Ownership.** Do not edit another owner's plan or worktree unless the user
+  explicitly asks. Follow the repository's rules for reconciling shared plans.
 - **Clean pushes.** Do not push from a dirty worktree unless the user explicitly
   asked to include those changes; otherwise commit/stash your own change first,
   or push from a clean temporary worktree.
@@ -39,6 +36,59 @@ follow the markers below.
   or uncommitted work — without explicit user confirmation for each action. A
   request to "commit" or "apply" is not authorization to push.
 
+### Worktrees and scratch
+
+- Add a linked worktree only when isolation is needed and repository rules allow
+  it.
+- Scratch: gitignored `.cache/` in either checkout; a short real temp path only
+  when required. Budget 100 GB per repo across checkouts, check host headroom,
+  and measure by free-space delta (`du` overcounts shared extents).
+- Own your space: keep needed results, clear disposable scratch at closeout even
+  below budget, and when retiring a handed-off worktree with no unique work
+  delete its dedicated scratch/build tree under repo rules. Keep the primary
+  checkout's normal build outputs.
+- Any agent may delete a whole named `.cache/` tree idle >7 days after verifying
+  path and inactivity (mtime alone isn't proof); never prune single files or
+  `.cache/` itself, and leave active, retained or project-managed state. If
+  nothing is safe, stop adding scratch and report it.
+
+### Common language and tooling
+
+#### Store hygiene (Nix)
+
+- Refs: use `.#attr`, `/abs/repo#attr`, `git+file:///abs/repo` (pin `rev` for
+  exact snapshots) or the flake's `self`. Never pass a live checkout to
+  `builtins.getFlake` (`"/abs/repo"`, `"path:/abs/repo"`, `(toString ./.)`) or
+  use CLI `path:` on one: the path fetcher copies the entire tree, including
+  ignored files and generated output, even offline or in a dry run. Use `path:`
+  only for prepared inputs and `--no-link` when nothing is retained. No result
+  links inside build or cache directories: they pin store paths.
+
+#### Rust
+
+When working on a repo-owned Cargo project:
+
+- Primary checkout: plain `cargo` into its normal `target/`, kept warm. Never
+  set `CARGO_TARGET_DIR` or any build-dir override there.
+- Linked worktree only: an absolute
+  `CARGO_TARGET_DIR=<primary>/.cache/build/<worktree-id>/` — under the primary
+  checkout, never the worktree, so seeding reflinks against `<primary>/target`
+  (same filesystem) and the repo keeps one `.cache` to inspect and prune; a
+  relative value would resolve against the CWD. Use repo-specified tooling where
+  it exists; never share `CARGO_BUILD_BUILD_DIR`. Maximize reuse, don't skip:
+  seed the non-workspace (registry) `deps/`, `.fingerprint/` and `build/`
+  entries from the primary `target/` with `cp --reflink=always -a` and preserved
+  relative paths. Cargo matches per unit, so identical-input entries are Fresh
+  and the rest rebuild — a different toolchain, profile, target triple or
+  feature set only reduces reuse, so seed anyway; an rlib without its
+  fingerprint is never Fresh, and `build/` outputs are what kache cannot cover.
+  No reflink support → copy only within the 100 GB budget, or skip. Never seed
+  workspace-crate fingerprints or `incremental/`, and never hardlink or clone
+  the whole target. Verify reuse (`fresh:true` in
+  `cargo build --message-format=json`); keep kache where configured and don't
+  assume it is active in every shell or that a reflink hits.
+- Never prune the primary `target/` to retire a worktree.
+
 <!-- END common -->
 
 <!-- BEGIN repo-specific -->
@@ -46,8 +96,8 @@ follow the markers below.
 ## Repository
 
 `agentc` is a freestanding C23 coding agent. No libc, no runtime, static
-binaries. The architecture and module contracts live in `design/`; the public
-interfaces are the headers in `../include/`. Paths below are relative to the
+binaries. The architecture and module contracts live in `.agents/design/`; the public
+interfaces are the headers in `include/`. Paths below are relative to the
 repository root: run everything from there, not from this directory.
 
 `agentc` takes heavy design inspiration from
@@ -57,7 +107,13 @@ treat pi as the reference UX and extension model, not as a code source.
 
 - **XDG project:** `abird/agentc`.
 
-## Build and test
+### Repository language and tooling
+
+The core is freestanding C23. The shared Cargo rules apply only to the Rust
+extension wrapper and examples (`crates/agentc-ext`, `extensions/rust_echo`);
+they are not required for the C-only build.
+
+#### Build and test
 
 ```sh
 make                   # release binary -> build/agentc (Linux or macOS host)
@@ -94,7 +150,7 @@ Always run `make check` (or `./tests/run.sh`) before committing; it must stay
 green. Before a commit that touches providers or the TUI also run
 `./tests/e2e.sh` (mock provider, pty TUI, onboarding) — it needs no network.
 
-## Hard rules
+### Hard rules
 
 - Freestanding only: `<stddef.h> <stdint.h> <stdbool.h> <stdarg.h>` are the only
   permitted includes. No stdio/stdlib/string/unistd. The contracts are
@@ -123,10 +179,11 @@ green. Before a commit that touches providers or the TUI also run
   `rg`/`fd`/POSIX vs the built-in implementations) is selected once at startup
   through `src/core/tools/engine.{c,h}` and is invisible to the model.
 
-## Layout
+### Layout
 
 ```text
-.agents/    AGENTS.md · design/ (current-state contracts) ·
+AGENTS.md  agent entry point
+.agents/   design/ (current-state contracts) ·
             plans/ (README.md + TODO.md index + per-plan TODO.md) ·
             runs/ (in-flight agent TODOs only)
 include/    agentc.h base · plat.h Layer 0 · net.h Layer 1 · wire.h HTTP/SSE · agent.h core
@@ -147,9 +204,9 @@ extensions/ C + Rust example extensions and their manifest
 tools/      generators (assets, catalog, extension registry) and benchmarks
 ```
 
-## Architecture seams
+### Architecture seams
 
-One line each; details live in the headers and `design/`.
+One line each; details live in the headers and `.agents/design/`.
 
 - Per-document JSON arenas: `AgcJsonArena` + `agentc_json_parse_in`; the default
   arena `agentc_json_parse()` remains for simple callers.
@@ -168,12 +225,12 @@ One line each; details live in the headers and `design/`.
   `src/base/glob.c` is the bounded iterative matcher.
 - `src/app/mode.{h,c}` is the shared setup for print/TUI/JSON/RPC front ends.
 
-## Plans and parallel work
+### Plans and parallel work
 
 Agents may work in git worktrees (`../agentc-<topic>` branches) with disjoint
 file ownership and merge at agreed gates. Never edit files another stream owns;
 if you need a contract change, append to the header in your branch and note it
-in your report. Follow `.agents/plans/README.md`; do not create `evidence/`,
-`contracts/` or extra status logs.
+in your report. Start at `.agents/plans/README.md`, then `.agents/plans/TODO.md`; do not
+create `evidence/`, `contracts/` or extra status logs.
 
 <!-- END repo-specific -->
