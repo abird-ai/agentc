@@ -2,7 +2,7 @@
  *
  * Transport is injected; the default agentc_transport_http() is wired in main.c
  * (and is an empty stub until src/wire lands). Events are emitted in the
- * order documented in .agents/design/00-architecture.md.
+ * order documented in .agents/docs/00-architecture.md.
  */
 #include "agent.h"
 #include "agent_int.h"

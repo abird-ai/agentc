@@ -1,4 +1,4 @@
-/* hook.h — the universal interception pipeline (P6-B core; see P6-HOOKS.md).
+/* hook.h — the universal interception pipeline (P6-B core; see .agents/plans/p6-runtime/P6-HOOKS.md).
  *
  * One generic hook for every flow: turn, step, input, prompt, message, output,
  * tool, signal, event, lifecycle. Two verbs only: a handler returns the next

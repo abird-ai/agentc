@@ -1,5 +1,5 @@
 /* mem.c — the allocator (power-of-two size classes + 1 MiB chunks), AgcBuf and
- * AgcVec. Rationale: .agents/design/00-architecture.md §5. */
+ * AgcVec. Rationale: .agents/docs/00-architecture.md §5. */
 #include "agentc.h"
 #include "plat.h"
 

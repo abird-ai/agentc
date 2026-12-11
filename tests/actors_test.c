@@ -1,4 +1,4 @@
-/* actors_test.c — P6-A actor registry and process actors (see P6-ACTORS.md §12).
+/* actors_test.c — P6-A actor registry and process actors (see .agents/plans/p6-runtime/P6-ACTORS.md §12).
  *
  * Deterministic golden suite: it drives the real actor layer, prints one
  * `label=1|0` line per assertion, and compares byte-for-byte. On Windows the

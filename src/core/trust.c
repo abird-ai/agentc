@@ -1,5 +1,5 @@
 /* trust.c — trust envelopes, static policy, path/host checks, memoization and
- * audit (P6-C; see .agents/plans/P6-TRUST.md).
+ * audit (P6-C; see .agents/plans/p6-runtime/P6-TRUST.md).
  *
  * Pure C over the base library plus os_realpath. Every entry point is
  * fail-closed: malformed input, a widening request or an unknown backend is a

@@ -2,7 +2,7 @@
  *
  * `AgcMessage` is the CONTROL + INPUT + NOTIFY + HOOK class of the one Message
  * primitive; `agentc_queue_add` is a convenience over the same envelope (see
- * .agents/plans/P6-PRIMITIVES.md §3, P6-SIGNALS.md). Every message is bounded
+ * .agents/plans/p6-runtime/P6-PRIMITIVES.md §3, .agents/plans/p6-runtime/P6-SIGNALS.md). Every message is bounded
  * and addressed (`from`/`to`/`id`); one bounded mailbox per actor; drain is
  * deterministic (per-sender seq + global arrival order). Single-threaded; a
  * handler may synthesize at most one downstream message.

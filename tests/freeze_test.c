@@ -1,4 +1,4 @@
-/* freeze_test.c — P6-ACTORS §6b freeze/resume (see P6-INTEGRATION.md §7).
+/* freeze_test.c — P6-ACTORS §6b freeze/resume (see .agents/plans/p6-runtime/P6-INTEGRATION.md §7).
  *
  * Covers: actor/subtree/runtime freeze+resume, event emission, timers
  * suspended across a freeze (a deadline does not fire while frozen and fires

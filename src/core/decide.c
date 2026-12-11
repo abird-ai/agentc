@@ -1,4 +1,4 @@
-/* decide.c — the decision seam (P6-D; see .agents/plans/P6-DECIDERS.md).
+/* decide.c — the decision seam (P6-D; see .agents/plans/p6-runtime/P6-DECIDERS.md).
  *
  * No new stage, primitive, or actor kind: a decider is a hook handler that
  * branches to a backend and returns a message. This file owns the decider

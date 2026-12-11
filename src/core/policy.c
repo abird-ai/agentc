@@ -1,5 +1,5 @@
 /* policy.c — the app's active-tool policy and the destructive-tool
- * default (see .agents/design/30-extensibility.md).
+ * default (see .agents/docs/30-extensibility.md).
  *
  * A tool is eligible unless the "all" branch applies the destructive filter:
  * a non-core AGENTC_TOOL_DESTRUCTIVE tool (an extension or MCP tool) is

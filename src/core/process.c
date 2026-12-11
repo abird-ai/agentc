@@ -1,5 +1,5 @@
 /* process.c — process actors: spawn, pipe/PTY I/O, output ring + spill,
- * cancellation escalation and freeze (P6-A; see plans/P6-ACTORS.md).
+ * cancellation escalation and freeze (P6-A; see .agents/plans/p6-runtime/P6-ACTORS.md).
  *
  * One process actor is a registered child OS process. Pipe mode merges
  * stdout+stderr and has no stdin; PTY mode gives a writable master used for

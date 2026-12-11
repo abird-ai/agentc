@@ -9,7 +9,7 @@
  *
  * Owners: src/core/actor.c (registry, lifecycle, tick, release) and
  * src/core/process.c (spawn, I/O, ring/spill, cancel, freeze). See
- * .agents/plans/P6-ACTORS.md for the normative semantics.
+ * .agents/plans/p6-runtime/P6-ACTORS.md for the normative semantics.
  */
 #ifndef AGENTC_ACTOR_H
 #define AGENTC_ACTOR_H

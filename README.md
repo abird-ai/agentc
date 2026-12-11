@@ -257,7 +257,7 @@ It is acceptance-first (`prompt` answers `{"disposition":"started"}` before
 the run, which completes with an `agent_settled` event), queues commands while
 a run is active, and exposes `get_state`/`get_commands`/`get_available_models`/
 `get_messages`/`set_model`/`set_thinking_level`. The record layer is frozen in
-`.agents/design/60-rpc.md`; the version is `AGENTC_RPC_VERSION` (1).
+`.agents/docs/60-rpc.md`; the version is `AGENTC_RPC_VERSION` (1).
 - **`agentc serve`** is a long-lived framed-CBOR session server. It listens on a
 Unix socket by default (`$XDG_RUNTIME_DIR/abird/agentc/serve.sock`, `0600` in a
 `0700` directory) or on TCP with `--tcp IP:PORT`, `--host IP[:PORT]` /
@@ -268,7 +268,7 @@ of up to **4 independent sessions** per process (serialized; each has its own
 agent and transcript), with `new_session`/`attach`/`detach` routing a
 connection between them. It raises `ui_request` dialogs
 (`select`/`confirm`/`input`/`editor`) and tool approvals, and cancels a run out
-of band. See `.agents/design/61-protocol.md`.
+of band. See `.agents/docs/61-protocol.md`.
 - **`agentc-client`** is the synchronous framed-protocol client (`make client`):
 `prompt`, `events`, `call`, `state`, `cancel`, `reconnect`, `resync`,
 `new-session`, `attach`, and a `ui` subcommand that answers a dialog.
@@ -277,7 +277,7 @@ agent per process) through `include/agentc_sdk.h`. `make lib` builds the PIC
 archive, `make libcheck` proves the symbol/object deny-lists and a default-PIE
 host link, `make libstrict` proves the archive carries no `src/app/*.o`, and
 `make install-lib PREFIX=…` installs the headers, static/shared library and
-`agentc.pc`. See `.agents/design/70-sdk.md`.
+`agentc.pc`. See `.agents/docs/70-sdk.md`.
 
 ## Decisions
 
@@ -311,9 +311,9 @@ durable/MCP concepts shaped this design. pi is MIT licensed; no pi code or text 
 - Built with [clang/LLVM](https://llvm.org), [Nix](https://nixos.org),
   [Rust/cargo](https://www.rust-lang.org) and GNU make
 
-The architecture and design record live in [.agents/](.agents/) — [design/](.agents/design/)
-for module contracts, [plans/](.agents/plans/) for forward-looking work. They are agent-facing
-and are not part of the release artifacts.
+See the [module contracts](.agents/docs/README.md) for architecture and the
+[plan index](.agents/plans/TODO.md) for current work. These are maintainer
+references and are not part of the release artifacts.
 
 ## Contributing
 

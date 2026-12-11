@@ -1,6 +1,6 @@
 /* mode_rpc.c — `--mode rpc`: JSONL commands on stdin, responses/events out.
  *
- * The canonical contract is .agents/design/60-rpc.md, frozen at
+ * The canonical contract is .agents/docs/60-rpc.md, frozen at
  * AGENTC_RPC_VERSION (app/mode.h). Each reply is
  *   {"type":"response","id":…,"command":…,"success":true,"code":"ok","data":{…}}
  *   {"type":"response","id":…,"command":…,"success":false,"code":"…","error":"…"}

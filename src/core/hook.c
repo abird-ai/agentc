@@ -1,4 +1,4 @@
-/* hook.c — the universal interception pipeline (P6-B core; see P6-HOOKS.md).
+/* hook.c — the universal interception pipeline (P6-B core; see .agents/plans/p6-runtime/P6-HOOKS.md).
  *
  * A bounded registry of AgcHookFn handlers keyed by stage. run walks the chain
  * in (order, registration seq) order; a handler returns the next message (NULL

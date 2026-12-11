@@ -1053,7 +1053,7 @@ int os_sandbox_apply(const AgcSandboxSpec *spec, char *err, size_t errcap) {
      * bind/connect *ports*, not to hosts, so a per-host allowlist cannot be
      * enforced by the kernel here. It stays a Layer-2 check (only declared
      * network tools run) while network=deny remains kernel-enforced by the
-     * seccomp filter above. Documented in .agents/design/10-platform.md. */
+     * seccomp filter above. Documented in .agents/docs/10-platform.md. */
     return 0;
 }
 

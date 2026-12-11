@@ -24,7 +24,7 @@ if [ "$1" = "--wine" ]; then
     [ -z "$WINE" ] && WINE="$(command -v wine || command -v wine64 || true)"
     if [ -z "$WINE" ]; then
         echo "skip serve --wine (wine not found; the Windows path is the loopback-TCP"
-        echo "     fallback, documented in .agents/design/61-protocol.md §3.)"
+        echo "     fallback, documented in .agents/docs/61-protocol.md §3.)"
         exit 0
     fi
     if [ ! -x build/agentc.exe ]; then

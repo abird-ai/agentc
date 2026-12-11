@@ -2,7 +2,7 @@
  *
  * A small, freestanding CBOR DOM (`AgcCbor`) with a block arena, a strict-UTF-8
  * validator, a definite-length-only decoder and a streaming writer. The full
- * decisions live in .agents/plans/P5-AXES.md §2.3; the important ones:
+ * decisions live in .agents/archive/2026-q4/plans/P5-AXES.md §2.3; the important ones:
  *
  *   - definite lengths only: no tags (major 6), no indefinite lengths, no
  *     f16/f32, no simple values beyond false/true/null;

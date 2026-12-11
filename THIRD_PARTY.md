@@ -1,7 +1,7 @@
 # Third-party notices
 
 `agentc` is MIT licensed (see LICENSE). Everything in this repository that was
-not written for it is listed below. The design record (`.agents/design/`) draws
+not written for it is listed below. The design record (`.agents/docs/`) draws
 inspiration from [pi](https://github.com/earendil-works/pi) (MIT, © 2025 Mario
 Zechner); no pi code, data or text is copied, so it carries no notice below.
 

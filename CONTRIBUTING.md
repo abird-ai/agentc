@@ -24,26 +24,9 @@ the [README](README.md#ai-disclosure).
 
 ## How work is planned
 
-Read the [TODO spec](.agents/plans/TODO-SPEC.md) before opening a plan. A plan
-lives in `.agents/plans/<plan>/`:
-
-- **`README.md`** — optional; the plan details (what it is and why it exists),
-  plus, as needed, sections for design (interfaces, invariants, alternatives),
-  decisions (user decisions that bind the plan, with rationale), and references
-  (papers, specs, prior art, source files). Open it with the plan's authorship —
-  human-led (`Author: <user>` and `Co-authors: <comma-separated AI models used>`)
-  or AI-led (`Author: <the AI models only>`). Split a section into `DESIGN.md`,
-  `DECISIONS.md`, or `REFERENCES.md` only when it grows large.
-- **`TODO.md`** — required and extensive: implementation, tests, verification,
-  gates, and evidence. Completed work is grouped under the commit that landed
-  it, open work sits under `## Uncommitted`, and every test and gate is listed
-  under a `## Tests and verification` section that must be fully checked before
-  the plan is done.
-
-Keep plans flat and prefer one plan per effort; if a design is too large for one
-`TODO.md`, split it into sibling plans that stand on their own and have the
-larger plan's `TODO.md` link to them. Link the plan from the
-`.agents/plans/TODO.md` index.
+Follow the [TODO spec](.agents/plans/README.md#todo-spec) and use the
+[plan index](.agents/plans/TODO.md). Keep plan details and decisions with their
+owning plan, and implementation and verification in its `TODO.md`.
 
 ## Engineering principles
 

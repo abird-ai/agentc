@@ -1,5 +1,5 @@
 /* trust_test.c — P6-C trust envelope, monotonicity, decide, path checks,
- * policy and the approval contract (see .agents/plans/P6-TRUST.md §13).
+ * policy and the approval contract (see .agents/plans/p6-runtime/P6-TRUST.md §13).
  *
  * Golden mode: every check prints label=0|1; approval/audit lines are part of
  * the golden output too.

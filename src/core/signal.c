@@ -1,4 +1,4 @@
-/* signal.c — the bounded message bus (P6-B; see P6-SIGNALS.md §3/§8).
+/* signal.c — the bounded message bus (P6-B; see .agents/plans/p6-runtime/P6-SIGNALS.md §3/§8).
  *
  * One bounded mailbox per actor. send copies the envelope's strings, stamps a
  * per-sender monotonic seq and a global id, clamps the priority and applies the

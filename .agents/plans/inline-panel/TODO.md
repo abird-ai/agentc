@@ -3,7 +3,7 @@
 Plan: fixed-top inline panel, then the resize-ghost hunt and the move to an alt-screen-only TUI (agentc)
 Status: PARTIAL
 Checkpoint: `5e99ca9`
-Design contract: `.agents/design/40-tui.md`
+Design contract: `.agents/docs/40-tui.md`
 
 ## Committed
 <!-- append-only, oldest first; newest work at the bottom -->
@@ -32,7 +32,7 @@ Design contract: `.agents/design/40-tui.md`
 - [x] Exploration record (branch-only, not merged): `explore-ghost` winner `75b5fa0` (classes E/F/G + conservative model-set origin) after `61a290a`, docs `6bd37be` (ADR-13); superseded on master by the N4 port `b8de02c`.
 
 ## Uncommitted
-- [ ] `.agents/design/40-tui.md` doc drift: §1.2 (presentation modes; "inline is the default"), §1.4 (flow resizes own the terminal reflow), and §2.3 (inline writer) still describe the removed inline/scrollback model — STALE after L1–L3; rewrite to alt-screen-only.
+- [ ] `.agents/docs/40-tui.md` doc drift: §1.2 (presentation modes; "inline is the default"), §1.4 (flow resizes own the terminal reflow), and §2.3 (inline writer) still describe the removed inline/scrollback model — STALE after L1–L3; rewrite to alt-screen-only.
 - [ ] ghost-combine exploration residuals (run record removed; recorded here) — real-terminal laws unproven on the six-hypothesis model set: unmodelled reply laws C2-1 (content-shift × absolute-cursor) and C2-2 (drift coefficient `d'=h−1−Δ`); reply-aliasing / lying replies C1-O1, C2-3 (the DSR stream is trusted end-to-end); intrinsic single-reply ambiguity C1-O3/C2-4 (no loss, bounded ghost). No fix exists.
 - [ ] N6 tall-stream-through-resize seam (terminal-owned): a live block taller than the window resized mid-stream loses/duplicates rows; the S4g adopt-seam fix was reverted as worse. Scoped out by ADR-6/7; needs terminal-assisted re-anchor (REPORT residual 1).
 - [ ] N57 one-row reflow over-count (ADR-40): `cm`/`anchor_w` diagnostics landed but the too-wide emitted row is still unnamed — the last known ghost source.

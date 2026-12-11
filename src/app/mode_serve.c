@@ -27,7 +27,7 @@
  * process-global services to that session first (agentc_mode_activate). A run on
  * one session therefore never blocks a run on another; cancelling one touches
  * only that session's agent, and a settle frees its slice. The wire poll hook and
- * agent pump stay the server's own. See `.agents/design/61-protocol.md` §7.1.
+ * agent pump stay the server's own. See `.agents/docs/61-protocol.md` §7.1.
  */
 #include "app/mode.h"
 #include "app/rpc_dispatch.h"

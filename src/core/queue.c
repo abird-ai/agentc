@@ -1,4 +1,4 @@
-/* queue.c — the unified per-agent queue (P6-B; see P6-SIGNALS.md §5).
+/* queue.c — the unified per-agent queue (P6-B; see .agents/plans/p6-runtime/P6-SIGNALS.md §5).
  *
  * One queue per agent actor. An item is `(turn, priority, enqueued_ms, id)`:
  * `turn` decides which turn (0 = auto), the priority sign decides preempt

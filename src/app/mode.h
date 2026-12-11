@@ -15,7 +15,7 @@
 
 /* RPC record-layer version. Bumped only for a breaking change to the --mode
  * rpc message vocabulary or command semantics; additive keys/commands/codes do
- * not bump it. The full contract lives in .agents/design/60-rpc.md. */
+ * not bump it. The full contract lives in .agents/docs/60-rpc.md. */
 #define AGENTC_RPC_VERSION 1
 
 /* Replay the resumed session's `custom type:"notice"` rows through `emit`, in

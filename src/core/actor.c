@@ -1,4 +1,4 @@
-/* actor.c — the runtime actor registry (P6-A; see plans/P6-ACTORS.md).
+/* actor.c — the runtime actor registry (P6-A; see .agents/plans/p6-runtime/P6-ACTORS.md).
  *
  * One bounded table per process. The registry owns each row's label and, for
  * process actors, the AgcProcess payload; the kind-specific behavior lives in

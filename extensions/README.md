@@ -167,7 +167,7 @@ check).
 ## Status line segments
 
 An extension can contribute to the TUI status line with `host->add_status()`
-(see `.agents/design/30-extensibility.md` §2.5 for the full contract):
+(see `.agents/docs/30-extensibility.md` §2.5 for the full contract):
 
 ```c
 static size_t my_status(void *userdata, AgcExtStatusSegment *out, size_t max,
@@ -249,7 +249,7 @@ Rules:
   `error: extension tool unloaded`.
 - Limits: no preemption of a blocking callback, no per-step watchdog, no
   progress/structured-content ABI. See
-  `.agents/design/30-extensibility.md` §2.4.
+  `.agents/docs/30-extensibility.md` §2.4.
 
 `extensions/async_demo/async_demo.c` is the reference (completing, optional
 `fail_at` tool-result error, fatal, timeout and cancel tools plus the
@@ -389,7 +389,7 @@ without polling.
   `on`), 8 live `set_status` keys, 32 levels of emit recursion, and the
   `append_entry` type/size caps. Three consecutive overruns of the 2 ms handler
   budget disable a handler; override overruns also block that occurrence. See
-  `.agents/design/30-extensibility.md` §2.8 for the full list.
+  `.agents/docs/30-extensibility.md` §2.8 for the full list.
 - Tools are synchronous by default: `AgcExtTool.run(...)` appends result text
   to the opaque `out` sink with `host->out_write` and returns `0 | -errno`. An
   async tool leaves `run` NULL and provides `start`/`step`/`stop` (see the Async
