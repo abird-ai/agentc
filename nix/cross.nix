@@ -1,7 +1,7 @@
 {
   pkgs,
   lib,
-  self,
+  src,
   nixpkgs,
   version,
 }: let
@@ -55,8 +55,7 @@
   mkBinary = name: args:
     pkgs.stdenv.mkDerivation {
       pname = name;
-      inherit version;
-      src = self;
+      inherit version src;
 
       # clang + lld are the toolchain; make drives the build; python3
       # generates the static plugin registry (optional).
@@ -140,8 +139,7 @@
   in
     pkgs.stdenv.mkDerivation {
       pname = name;
-      inherit version;
-      src = self;
+      inherit version src;
       nativeBuildInputs = [
         pkgs.llvmPackages.clang-unwrapped
         pkgs.llvmPackages.lld

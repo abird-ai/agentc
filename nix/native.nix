@@ -1,14 +1,13 @@
 {
   pkgs,
   lib,
-  self,
+  src,
   systems,
   version,
 }:
 pkgs.stdenv.mkDerivation {
   pname = "agentc";
-  inherit version;
-  src = self;
+  inherit version src;
 
   # clang + make are the whole toolchain; python3 generates the static plugin
   # registry (optional). This is the plain host build.

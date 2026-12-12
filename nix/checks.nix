@@ -2,7 +2,8 @@
   pkgs,
   lib,
   native,
-  sourceRoot,
+  checkSrc,
+  files,
   version,
 }: let
   inherit (pkgs) llvmPackages;
@@ -17,7 +18,7 @@
     keep ? [],
   }:
     lib.cleanSourceWith {
-      src = sourceRoot;
+      src = ../.;
       filter = path: type:
         if type == "directory"
         then !(lib.elem (baseNameOf path) prune)
@@ -71,7 +72,7 @@
   clangTidy = pkgs.stdenv.mkDerivation {
     pname = "agentc-clang-tidy";
     inherit version;
-    src = sourceRoot;
+    src = checkSrc;
 
     nativeBuildInputs = [
       pkgs.bear
@@ -87,7 +88,6 @@
 
     buildPhase = ''
       runHook preBuild
-      rm -rf build
       bear -- make -j$NIX_BUILD_CORES CC=clang release
       runHook postBuild
     '';
@@ -106,5 +106,7 @@
 in {
   # The strict native build is the package gate.
   package = native;
+  source-layout = assert import ./source-check.nix {inherit lib files;};
+    pkgs.runCommand "agentc-source-layout" {} ''touch "$out"'';
   inherit alejandra markdownlint clangFormat clangTidy;
 }

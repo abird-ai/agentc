@@ -132,7 +132,10 @@ agentc-macos-arm64    agentc-macos-x86_64    agentc-macos-universal
 
 The flake is a thin entry point: `flake.nix` imports `nix/default.nix`, which
 wires `native.nix`, `cross.nix`, `release.nix` and `dev.nix` together. The flake
-also exposes `native`, `all`, `macosUniversal`, and the individual
+uses `nix/sources.nix` to select Make inputs explicitly. The check source adds
+fixtures and analyzer config without importing build output. The
+`source-layout` flake check verifies the file selection without compiling.
+The flake also exposes `native`, `all`, `macosUniversal`, and the individual
 macOS slices; the dev shell carries clang, lld, llvm, GNU make, python3, cargo,
 rustc and qemu, plus Wine on Linux. `.github/workflows/release.yml` builds
 `.#release-all`, packages one archive per target (binary + `LICENSE`,

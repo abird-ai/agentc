@@ -5,9 +5,5 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
   };
 
-  outputs = inputs:
-    import ./nix {
-      inherit inputs;
-      sourceRoot = ./.;
-    };
+  outputs = inputs: import ./nix {inputs = inputs;};
 }
