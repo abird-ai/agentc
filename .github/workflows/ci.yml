@@ -14,17 +14,17 @@ jobs:
       # same pinned toolchain here instead of apt.
       - uses: cachix/install-nix-action@v31
       - name: build (default goal)
-        run: nix develop -c sh -c 'make && test -x build/agentc'
+        run: nix develop --no-write-lock-file -c sh -c 'make && test -x build/agentc'
       - name: smoke
         run: ./build/agentc --version
       - name: extension pipeline (manifest examples compile and link)
-        run: nix develop -c make ext-pipeline
+        run: nix develop --no-write-lock-file -c make ext-pipeline
       - name: golden suite (includes the extension pipeline)
-        run: nix develop -c make check
+        run: nix develop --no-write-lock-file -c make check
       - name: embeddable library gate (strict no-app archive)
         run: |
-          nix develop -c make libcheck
-          nix develop -c make libstrict
+          nix develop --no-write-lock-file -c make libcheck
+          nix develop --no-write-lock-file -c make libstrict
       - name: dynamic extension gate
         # Native PIC shared object + CRT-free Windows hello.dll, then the real
         # dlopen/LoadLibraryExW smoke under Wine (skips the Wine half cleanly
@@ -32,12 +32,12 @@ jobs:
         # suite so the focused gate reports first.
         run: |
           make ext-dylib
-          nix develop -c make win-ext-dylib
-          nix develop -c make dyn-check
+          nix develop --no-write-lock-file -c make win-ext-dylib
+          nix develop --no-write-lock-file -c make dyn-check
       - name: windows suite under wine
         # Wine comes from the flake's dev shell (wine 11.0); tests/wine.sh
         # skips cleanly if it is ever missing.
-        run: nix develop -c make wine-check
+        run: nix develop --no-write-lock-file -c make wine-check
       - name: end-to-end (mock provider + TUI pty)
         run: ./tests/e2e.sh
       - name: wire (live loopback)
@@ -48,9 +48,9 @@ jobs:
         # Ubuntu's cargo is too old for the workspace lockfile; the flake dev
         # shell has the same cargo the release builds use. tests/ext.sh skips
         # the Rust half with a clear line if cargo is ever missing.
-        run: nix develop -c ./tests/ext.sh
+        run: nix develop --no-write-lock-file -c ./tests/ext.sh
       - name: packaging
-        run: nix develop -c make dist && tar -tzf dist/agentc-linux-*.tar.gz
+        run: nix develop --no-write-lock-file -c make dist && tar -tzf dist/agentc-linux-*.tar.gz
       - name: size
         run: ls -l build/agentc && size build/agentc
 
@@ -60,14 +60,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v31
-      - run: nix build .#release-all --out-link result-release
+      - run: nix build --no-write-lock-file .#release-all --out-link result-release
       - run: ls -lL result-release/bin/
 
       # The cross builds are freestanding and static, so qemu-user runs them
       # with no sysroot: the whole golden suite, on both new architectures.
       - name: cross-architecture test suite (qemu-user)
         run: |
-          nix develop -c sh -euxc '
+          nix develop --no-write-lock-file -c sh -euxc '
             for a in aarch64 riscv64; do
               make check \
                 CC="clang --target=$a-unknown-linux-gnu -fuse-ld=$(command -v ld.lld)" \
@@ -86,17 +86,17 @@ jobs:
       # kernel, which is what keeps the cross-compiled Mach-O honest.
       - uses: cachix/install-nix-action@v31
       - name: build (release)
-        run: nix develop -c make release
+        run: nix develop --no-write-lock-file -c make release
       - name: smoke
         run: ./build/agentc --version
       - name: golden suite
-        run: nix develop -c sh -c 'make test && sh tests/run-built.sh'
+        run: nix develop --no-write-lock-file -c sh -c 'make test && sh tests/run-built.sh'
       - name: shared extension library (dylib)
-        run: nix develop -c make ext-dylib
+        run: nix develop --no-write-lock-file -c make ext-dylib
       - name: dynamic extension runtime (dlopen)
         # Builds the dylib again (no-op) and drives the real dlopen/dlsym path
         # with a temporary XDG_CONFIG_HOME/extensions/hello.dylib.
-        run: nix develop -c sh tests/dyn.sh
+        run: nix develop --no-write-lock-file -c sh tests/dyn.sh
 
   windows:
     # Informational until the golden suite has been observed green on a real
@@ -140,6 +140,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v31
       - name: build windows arm64
-        run: nix develop -c make windows WIN_ARCH=arm64
+        run: nix develop --no-write-lock-file -c make windows WIN_ARCH=arm64
       - name: golden suite under native wine
-        run: nix develop -c make wine-check WIN_ARCH=arm64
+        run: nix develop --no-write-lock-file -c make wine-check WIN_ARCH=arm64

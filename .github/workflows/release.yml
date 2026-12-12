@@ -25,7 +25,7 @@ jobs:
       - uses: cachix/install-nix-action@v31
 
       - name: build all targets
-        run: nix build .#release-all --out-link result-release
+        run: nix build --no-write-lock-file .#release-all --out-link result-release
 
       # One archive per target, each carrying the three files a user needs.
       # The staging directory is removed after archiving: a leftover directory
@@ -74,14 +74,14 @@ jobs:
       # flake-pinned dev shell, not the unpinned nixpkgs registry.
       - name: run the cross-built Linux binaries under qemu
         run: |
-          nix develop -c sh -euxc '
+          nix develop --no-write-lock-file -c sh -euxc '
             qemu-aarch64 ./result-release/bin/agentc-linux-aarch64 --version
             qemu-riscv64 ./result-release/bin/agentc-linux-riscv64 --version
           '
 
       - name: check the macOS artifacts
         run: |
-          nix develop -c sh -euxc '
+          nix develop --no-write-lock-file -c sh -euxc '
             llvm-lipo -info result-release/bin/agentc-macos-universal
             llvm-readobj --file-headers result-release/bin/agentc-macos-arm64 | head -3
             llvm-readobj --file-headers result-release/bin/agentc-windows-x86_64.exe | head -3
@@ -145,6 +145,6 @@ jobs:
       # Apple's clang predates the C23 the tree requires; use the flake's pinned
       # clang so this still exercises the cross-built Mach-O on a real kernel.
       - uses: cachix/install-nix-action@v31
-      - run: nix develop -c make release
+      - run: nix develop --no-write-lock-file -c make release
       - run: ./build/agentc --version
-      - run: nix develop -c sh -c 'make test && sh tests/run-built.sh'
+      - run: nix develop --no-write-lock-file -c sh -c 'make test && sh tests/run-built.sh'
