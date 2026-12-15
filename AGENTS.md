@@ -72,6 +72,29 @@
   or uncommitted work — without explicit user confirmation for each action. A
   request to "commit" or "apply" is not authorization to push.
 
+### Working material and commit hygiene
+
+- **Do not commit generated evidence.** Logs, profiles, captures, dumps,
+  comparison outputs, experiment exports, per-run manifests and hash receipts
+  belong in ignored `.cache/` from creation. Remove them after the decision. A
+  tool reading a generated candidate does not make it a source asset.
+- Keep maintained code, selected product assets, original source/provenance and
+  minimal reusable test fixtures with their normal source owners. Experiments
+  take explicit input/output paths; builds and CI must not know plan phases,
+  dated run directories or special exclusions for abandoned experiments.
+- Update the owning README/TODO in place with current decisions, remaining work
+  and brief relevant results. Git holds implementation history. Do not create
+  checkpoint receipts, copied evidence inventories or executable pins merely to
+  record progress. Functional content hashes and dependency locks remain part of
+  their actual contracts.
+- Before staging, inspect new files as well as the diff: distinguish maintained
+  inputs from disposable outputs. A general request to commit completed work
+  does not authorize adding diagnostics or intermediate artifacts. Stage only
+  intended source, documentation and product assets; never force-add scratch.
+- These rules govern older plans and shared templates. Do not reinterpret
+  requests for continuity, verification or comprehensive context as permission
+  to retain run output or create another evidence system.
+
 ### Worktrees and scratch
 
 - Add linked worktrees only when isolation is needed and repository rules
@@ -91,6 +114,17 @@
   safe, stop adding scratch and report it.
 
 ### Common language and tooling
+
+#### Linked builds
+
+Where linked checkouts are permitted, enter the root development shell in the
+checkout you build. Re-enter when switching checkouts. Use normal build commands
+there. For scripts, `worktree exec -- COMMAND …` prepares the current checkout
+automatically. `worktree prepare [checkout]` is optional.
+
+Use Git’s worktree ID for managed outputs under
+`<primary>/.cache/build/<git-id>/`. Keep primary defaults. No separate
+registration, ownership tokens or command leases.
 
 #### Store hygiene (Nix)
 
@@ -120,12 +154,9 @@ For repo-owned Cargo projects:
 - **Primary.** Plain `cargo`, normal warm `target/`. Never set
   `CARGO_TARGET_DIR` or other build-dir overrides there. Never prune primary
   outputs to retire worktrees.
-- **Linked.** Use repo-specified tooling where available. Never share
-  `CARGO_BUILD_BUILD_DIR`. With a managed helper, run `prepare` from the primary
-  before compiling and `worktree exec -- …` in the linked checkout. Let it own
-  paths, locks and seeding; never override paths, bypass busy leases or adopt
-  stale outputs.
-- **Manual fallback.** Only in linked worktrees without a helper, set an
+- **Linked.** Use repository tooling for isolated targets and seeding. Never
+  share `CARGO_BUILD_BUILD_DIR` or override managed paths.
+- **Manual fallback.** Only in linked worktrees without such tooling, set an
   absolute `CARGO_TARGET_DIR=<primary>/.cache/build/<worktree-id>/` under the
   primary, never the worktree. Relative paths resolve against CWD. The same
   filesystem enables reflinks from `<primary>/target`; one `.cache/` simplifies
@@ -154,10 +185,9 @@ For repo-owned Cargo projects:
 - Keep current repo-wide architecture, design, UX, contracts and runbooks in
   `.agents/docs/`. Keep useful working notes in `.agents/docs/notes/`, organized
   by subject or owner; promote durable conclusions into the owning doc.
-- Keep plan-specific design, research and verification with the plan in
-  `.agents/plans/`. Use `.agents/runs/` for scratch and coordination and
-  `.agents/skills/` for reusable agent instructions. Create optional directories
-  only when needed; do not sweep runs or skills into the archive.
+- Keep plan-specific design, research and concise results in `.agents/plans/`.
+  Put transient coordination, diagnostic scripts and run output in ignored
+  `.cache/`; `.agents` is not a scratch or build-output directory.
 
 ### Archive consolidation
 
@@ -168,19 +198,21 @@ For repo-owned Cargo projects:
 - Verify the actual checklist, required gates and owning design before moving a
   plan. A Closed label or an accepted checkpoint is not proof of full
   completion. Do not archive an incomplete, blocked or paused plan without
-  explicit user authorization for that plan. Keep current guidance and evidence
-  with its owner. Archive a completed checkpoint or superseded snapshot from
-  unfinished work only when the remaining scope stays visible with the live
-  owner.
+  explicit user authorization for that plan. Keep current guidance and concise
+  conclusions with the owner. Archive a completed checkpoint or superseded
+  snapshot from unfinished work only if remaining scope stays visible with the
+  live owner.
+- Archive durable design, decisions and provenance, not raw run output. Use Git
+  for previous implementations and experiment history.
 - Use `.agents/archive/<year>-q<n>/{plans,docs,notes}/` (e.g. `2026-q4`). File
   by plan closure, document supersession or the events a note records, not by
   the move date. Create only populated buckets: `plans/` for plan records and
   standalone checkpoints, `docs/` for superseded standalone docs, and `notes/`
   for retired notes and handoffs.
-- Preserve stable plan IDs, multi-file plan directories, provenance and exact
-  verification. Update Closed index links and other references in the same
-  change. When reopening an archived plan, restore it to the live layout and
-  repair references.
+- Preserve stable plan IDs, multi-file plan directories and exact verification
+  details needed to support the conclusions. Update Closed index links and other
+  references in the same change. When reopening an archived plan, restore it to
+  the live layout and repair references.
 
 <!-- END common -->
 
@@ -204,6 +236,10 @@ treat pi as the reference UX and extension model, not as a code source.
 The core is freestanding C23. The shared Cargo rules apply only to the Rust
 extension wrapper and examples (`crates/agentc-ext`, `extensions/rust_echo`);
 they are not required for the C-only build.
+
+Keep native C outputs checkout-local. Resolve separate Cargo targets for
+Rust extension projects; generated Make rules and artifact lookup must
+use the same paths.
 
 #### Build and test
 
