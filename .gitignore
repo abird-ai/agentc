@@ -1,7 +1,6 @@
 # Git
 /worktrees/
-/.agents/runs/*
-!/.agents/runs/README.md
+/.agents/runs/
 
 # Nix
 result/

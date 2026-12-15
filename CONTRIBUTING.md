@@ -15,7 +15,7 @@ the [README](README.md#ai-disclosure).
 - **Contained implementation.** Send a focused PR with source references, tests,
   and measured results where applicable, working from the plan's `TODO.md`.
   Parallel agents keep their own checklist under
-  `.agents/runs/<plan>-<agent-id>/TODO.md` until a coordinator integrates it.
+  `.cache/runs/<plan>-<agent-id>/TODO.md` until a coordinator integrates it.
 - **Research and verification.** Contribute reproducible analysis, failing
   cases, hardware measurements, counterexamples, or simpler architectural
   options. Keep reproduced evidence separate from hypotheses.
