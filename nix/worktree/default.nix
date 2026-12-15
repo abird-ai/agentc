@@ -1,8 +1,4 @@
 {pkgs}: let
-  policy.cargo = {
-    sdk = "crates/agentc-ext";
-    rust-echo = "extensions/rust_echo";
-  };
   inherit (pkgs) lib;
   runtime = lib.fileset.toSource {
     root = ./.;
@@ -16,7 +12,7 @@
     };
     runtimeInputs = [pkgs.gitMinimal pkgs.coreutils];
     text = ''
-      exec ${pkgs.python3}/bin/python3 -EB ${runtime}/main.py ${lib.escapeShellArg (builtins.toJSON policy)} "$@"
+      exec ${pkgs.python3}/bin/python3 -EB ${runtime}/main.py "$@"
     '';
     passthru.shellHook = ''
       WORKTREE_BUILD_DIR="$(${pkgs.lib.getExe tool} prepare)" || exit $?

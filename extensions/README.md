@@ -54,6 +54,10 @@ changes, every object depends on it, and a validation error fails the build. The
 generated rules are also the readable reference for compiling one extension by
 hand while debugging.
 
+In a linked checkout, re-enter the root shell or run `worktree prepare` after
+adding a Rust extension with its own `Cargo.toml` and `Cargo.lock`. The helper
+discovers its private `target` automatically; there is no Nix project list.
+
 Symbols are per extension (`agentc_ext_<manifest name>_init`) because a static
 binary cannot have several `agentc_ext_init` definitions. C sources keep writing
 `agentc_ext_init` and the build renames it with `-D`; Rust staticlibs export the

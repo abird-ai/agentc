@@ -1,11 +1,11 @@
 """Prepare Git-derived build directories or run a command with them."""
 
 import argparse
-import json
 import os
 import re
 import stat
 import subprocess
+import tomllib
 from pathlib import Path
 
 import cargo
@@ -67,16 +67,62 @@ def checkout(directory):
     return tree, common.parent, admin.name
 
 
-def workspaces(policy, tree):
-    roots = {}
-    for name, relative in policy.get("cargo", {}).items():
-        require(re.fullmatch(r"[\w-]+", name), f"invalid workspace name: {name}")
+def workspaces(tree):
+    # Include new projects before staging, without walking ignored build trees.
+    files = subprocess.check_output(
+        [
+            "git",
+            "-C",
+            tree,
+            "ls-files",
+            "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+            "--",
+            ":(glob)**/Cargo.lock",
+        ]
+    )
+    skip = {"fixtures", "vendor", "target", ".cache", ".agents", "worktrees"}
+    roots = []
+    for name in sorted(set(files.split(b"\0")[:-1])):
+        relative = Path(os.fsdecode(name)).parent
+        if not skip.isdisjoint(relative.parts):
+            continue
         root = inside(tree, relative)
-        require(root not in roots.values(), f"duplicate workspace: {root}")
-        for file in ("Cargo.toml", "Cargo.lock"):
-            require(inside(root, file).is_file(), f"missing {root / file}")
-        roots[name] = root
+        if inside(root, "Cargo.lock").is_file() and inside(root, "Cargo.toml").is_file():
+            roots.append(root)
+    require(roots, "no locked Cargo projects found")
+
+    # A stale lock in a declared member must not silently split it from its owner.
+    for owner in roots:
+        nested = [root.relative_to(owner) for root in roots if owner in root.parents]
+        if not nested:
+            continue
+        workspace = tomllib.loads((owner / "Cargo.toml").read_text()).get("workspace", {})
+        for member in nested:
+            if any(member.full_match(p) for p in workspace.get("exclude", [])):
+                continue
+            require(
+                not any(member.full_match(p) for p in workspace.get("members", [])),
+                f"workspace member has its own lock: {owner / member}",
+            )
     return roots
+
+
+def target_path(tree, root):
+    # Mirror the source path, including the final target/ component, so
+    # nested workspaces never put their outputs inside another Cargo target.
+    return Path("cargo") / root.relative_to(tree) / "target"
+
+
+def check_links(tree, roots, cache):
+    # Reject any conflict before creating the first link.
+    for root in roots:
+        link = root / "target"
+        if os.path.lexists(link):
+            dest = cache / target_path(tree, root)
+            require(link.is_symlink() and link.readlink() == dest, f"unexpected target: {link}")
 
 
 def check_dir(path):
@@ -101,50 +147,37 @@ def prepare(args):
     if linked is None:
         return {}
     tree, primary, name = linked
-    roots = workspaces(args.policy, tree)
-    multiple = len(roots) > 1
+    roots = workspaces(tree)
     builds = Path(".cache/build")
     for key in ("CARGO_BUILD_TARGET_DIR", "CARGO_BUILD_BUILD_DIR"):
         require(not os.getenv(key), f"conflicting {key}")
-    target = os.getenv("CARGO_TARGET_DIR")
-    # A nested shell may have inherited a sibling's target.
-    require(
-        not target or (not multiple and Path(target).parent == primary / builds),
-        "conflicting CARGO_TARGET_DIR",
-    )
+    require(not os.getenv("CARGO_TARGET_DIR"), "conflicting CARGO_TARGET_DIR")
     for triple in args.target:
         require(
             re.fullmatch(r"[A-Za-z0-9_]+(-[A-Za-z0-9_.]+)+", triple),
             f"invalid target: {triple}",
         )
 
+    check_links(tree, roots, primary / builds / name)
     cache = cache_dir(primary, builds / name)
-    for key, root in roots.items():
-        dest = cache
+    for root in roots:
+        dest = cache_dir(cache, target_path(tree, root))
         link = root / "target"
-        if multiple:
-            dest = cache_dir(cache, Path("cargo") / key)
-            try:
-                link.symlink_to(dest, target_is_directory=True)
-            except FileExistsError:
-                require(link.is_symlink() and link.readlink() == dest, f"unexpected target: {link}")
-        else:
-            require(not link.is_symlink(), f"unexpected target link: {link}")
+        try:
+            link.symlink_to(dest, target_is_directory=True)
+        except FileExistsError:
+            require(link.is_symlink() and link.readlink() == dest, f"unexpected target: {link}")
         for directory in (dest, *(dest / triple for triple in args.target)):
             for entry in (directory, directory / "debug", directory / "release"):
                 if os.path.lexists(entry):
                     check_dir(entry)
         original = primary / root.relative_to(tree)
         cargo.seed_profiles(original, root, dest, args.profile, args.target)
-    env = {"WORKTREE_BUILD_DIR": str(cache)}
-    if len(roots) == 1:
-        env["CARGO_TARGET_DIR"] = str(cache)
-    return env
+    return {"WORKTREE_BUILD_DIR": str(cache)}
 
 
 def main():
     parser = argparse.ArgumentParser(prog="worktree", description=__doc__)
-    parser.add_argument("policy", type=json.loads, help=argparse.SUPPRESS)
     parser.set_defaults(checkout=Path.cwd(), profile="debug", target=[], command=None)
     actions = parser.add_subparsers()
     init = actions.add_parser("prepare", help="warm missing profiles and print the build directory")

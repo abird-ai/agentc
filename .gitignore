@@ -10,7 +10,8 @@ result-*
 # Common build and dep dirs
 /tmp/
 /.cache/
-**/target/
+# Cargo targets can be directories or symlinks.
+**/target
 **/node_modules/
 **/dist/
 .venv
@@ -26,8 +27,6 @@ crash.log
 .kilo/
 
 # Repo-specific
-/crates/agentc-ext/target
-/extensions/rust_echo/target
 build/
 *.o
 *.d
