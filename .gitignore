@@ -27,6 +27,8 @@ crash.log
 .kilo/
 
 # Repo-specific
+/crates/agentc-ext/target
+/extensions/rust_echo/target
 build/
 *.o
 *.d

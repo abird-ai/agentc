@@ -2,10 +2,13 @@
   pkgs,
   lib,
   system,
-}: {
+}: let
+  worktree = import ./worktree {inherit pkgs;};
+in {
   shell = pkgs.mkShell {
     packages =
       (with pkgs; [
+        worktree
         clang
         lld
         llvm
@@ -30,6 +33,7 @@
     # same shell cross-compiles for riscv64. The flake's build derivations
     # already pass hardeningDisable = [ "all" ]; do the same here.
     shellHook = ''
+      ${worktree.shellHook}
       # stdenv exports CC=gcc while this tree requires clang (including
       # for the Windows cross build); let the Makefile pick clang unless
       # the caller overrides CC explicitly.

@@ -215,7 +215,7 @@ def c_obj(entry: Entry) -> str:
 
 
 def rust_lib(entry: Entry) -> str:
-    return f"build/cargo/{entry.ident}/release/lib{entry.lib}.a"
+    return f"{entry.rust}/target/release/lib{entry.lib}.a"
 
 
 def emit_mk(entries, path: Path) -> None:
@@ -249,12 +249,12 @@ def emit_mk(entries, path: Path) -> None:
                 "",
             ]
         if e.rust:
-            srcs = (f"$(shell find {e.rust} crates -name '*.rs' "
-                    f"-o -name 'Cargo.toml' 2>/dev/null)")
+            srcs = (f"$(shell find {e.rust} crates -name target -prune -o \\( -name '*.rs' "
+                    f"-o -name 'Cargo.toml' -o -name 'Cargo.lock' \\) -print 2>/dev/null)")
             lines += [
                 f"{rust_lib(e)}: {srcs} | build",
                 f"\tCARGO_NET_OFFLINE=true cargo build --release "
-                f"--manifest-path {e.rust}/Cargo.toml --target-dir build/cargo/{e.ident}",
+                f"--manifest-path {e.rust}/Cargo.toml",
                 "",
             ]
     atomic_write_if_changed(path, "\n".join(lines))

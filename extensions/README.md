@@ -43,7 +43,7 @@ The manifest **is** the build list. `tools/gen-exts.py` writes both `build/exts.
 (the `#ifdef`-guarded registry) and `build/exts.mk` (the per-entry build rules the
 Makefile `-include`s): each `c` entry is compiled with
 `-Dagentc_ext_init=agentc_ext_<ident>_init` plus its manifest `defines`, each
-`rust` entry is built with cargo into `build/cargo/<ident>/release/lib<lib>.a`
+`rust` entry is built with cargo into `<rust>/target/release/lib<lib>.a`
 and force-linked with `-Wl,-u,agentc_ext_<ident>_init`. A new C or Rust extension
 needs only a `manifest.json` entry — no Makefile edit. `release-exts` also passes
 `-DAGENTC_STATIC_EXT_<ident>` per linked entry; a binary that links no extension
@@ -65,7 +65,7 @@ collide when two Rust staticlibs link one binary).
 `make release-exts` builds a release binary with every extension in
 `extensions/manifest.json` statically linked (C sources are compiled with
 `-Dagentc_ext_init=agentc_ext_<ident>_init`, Rust staticlibs under
-`build/cargo/<ident>/release/` are picked up automatically and forced in with
+`<rust>/target/release/` are picked up automatically and forced in with
 `-Wl,-u,agentc_ext_<ident>_init`). `make ext-pipeline` builds the test harness
 instead.
 
